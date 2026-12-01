@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Requests | ResolveIQ</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f5f6fa;
+            color: #20243a;
+        }
+
+        .topbar {
+            background: #171b36;
+            color: white;
+            padding: 24px 40px;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .topbar p {
+            margin: 8px 0 0;
+            color: #c4c8dd;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 25px;
+        }
+
+        .heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .heading h2 {
+            margin: 0;
+        }
+
+        .back-btn {
+            background: #6c5ce7;
+            color: white;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 4px 18px rgba(25, 30, 60, 0.06);
+        }
+
+        .card h3 {
+            margin: 0 0 8px;
+        }
+
+        .subtext {
+            color: #85899c;
+            font-size: 14px;
+            margin: 0 0 24px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 18px 0 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e2eb;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #6c5ce7;
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+        }
+
+        textarea {
+            min-height: 115px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 22px;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: #6c5ce7;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #5948d5;
+        }
+
+        .table-card {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px;
+            color: #85899c;
+            background: #f8f8fc;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        td {
+            padding: 16px 14px;
+            border-bottom: 1px solid #f0f0f5;
+            font-size: 14px;
+        }
+
+        .request-title {
+            font-weight: 600;
+            color: #282d4b;
+        }
+
+        .category {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #eeecff;
+            color: #6254ce;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #e8f8ef;
+            color: #208653;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+            color: #85899c;
+        }
+
+        .empty-state .icon {
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        .error {
+            color: #d64545;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 900px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <h1>Service Requests</h1>
+    <p>Submit and track requests for services, access, and resources</p>
+</header>
+
+<main class="container">
+
+    <div class="heading">
+        <h2>Service Request Center</h2>
+        <a th:href="@{/incidents}" class="back-btn">← Back to Dashboard</a>
+    </div>
+
+    <div class="content-grid">
+
+        <!-- Create Request Form -->
+        <section class="card">
+            <h3>New Request</h3>
+            <p class="subtext">Fill in the details to submit a request.</p>
+
+            <form th:action="@{/service-requests}"
+                  th:object="${serviceRequest}"
+                  method="post">
+
+                <label for="title">Request Title</label>
+                <input type="text"
+                       id="title"
+                       th:field="*{title}"
+                       placeholder="e.g. Laptop request"
+                       maxlength="100">
+                <div class="error"
+                     th:if="${#fields.hasErrors('title')}"
+                     th:errors="*{title}"></div>
+
+                <label for="category">Request Category</label>
+                <select id="category" th:field="*{category}">
+                    <option value="">Select category</option>
+                    <option value="Hardware">Hardware Request</option>
+                    <option value="Access">Access Request</option>
+                    <option value="Software">Software Request</option>
+                    <option value="Other">Other</option>
+                </select>
+                <div class="error"
+                     th:if="${#fields.hasErrors('category')}"
+                     th:errors="*{category}"></div>
+
+                <label for="description">Description</label>
+                <textarea id="description"
+                          th:field="*{description}"
+                          placeholder="Explain what you need..."
+                          maxlength="1000"></textarea>
+                <div class="error"
+                     th:if="${#fields.hasErrors('description')}"
+                     th:errors="*{description}"></div>
+
+                <button type="submit" class="submit-btn">
+                    Submit Request
+                </button>
+
+            </form>
+        </section>
+
+        <!-- Request List -->
+        <section class="card table-card">
+            <h3>Submitted Requests</h3>
+            <p class="subtext">Requests saved in the ResolveIQ database.</p>
+
+            <table th:if="${!#lists.isEmpty(requests)}">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Request</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Submitted On</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="request : ${requests}">
+                    <td th:text="'SR-' + ${request.id}">SR-1</td>
+
+                    <td>
+                        <div class="request-title"
+                             th:text="${request.title}">
+                            Laptop Request
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="category"
+                              th:text="${request.category}">
+                            Hardware
+                        </span>
+                    </td>
+
+                    <td>
+    <form th:action="@{/service-requests/{id}/status(id=${request.id})}"
+          method="post">
+
+        <select name="status" onchange="this.form.submit()">
+            <option value="SUBMITTED"
+                    th:selected="${request.status == 'SUBMITTED'}">
+                Submitted
+            </option>
+
+            <option value="IN_PROGRESS"
+                    th:selected="${request.status == 'IN_PROGRESS'}">
+                In Progress
+            </option>
+
+            <option value="COMPLETED"
+                    th:selected="${request.status == 'COMPLETED'}">
+                Completed
+            </option>
+        </select>
+    </form>
+</td>
+
+                    <td th:text="${#temporals.format(request.createdAt, 'dd MMM yyyy, HH:mm')}">
+                        05 Nov 2026
+                    </td>
+                    <td>
+    <form th:action="@{/service-requests/{id}/delete(id=${request.id})}"
+          method="post"
+          onsubmit="return confirm('Are you sure you want to delete this request?');">
+
+        <button type="submit" class="delete-btn">
+            Delete
+        </button>
+    </form>
+</td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(requests)}">
+                <div class="icon">📋</div>
+                <strong>No service requests yet</strong>
+                <p>Submit your first request using the form.</p>
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+</body>
+</html>
+	

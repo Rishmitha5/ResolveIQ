@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ResolveIQ | Incident Details</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #202938;
+        }
+
+        header {
+            background: #111827;
+            color: white;
+            padding: 22px 40px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #635bff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            border: 1px solid #e8ebf2;
+            box-shadow: 0 5px 20px #11182708;
+        }
+
+        .heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .incident-id {
+            color: #635bff;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .detail {
+            border-bottom: 1px solid #edf0f5;
+            padding-bottom: 16px;
+        }
+
+        .label {
+            color: #7b8496;
+            font-size: 12px;
+            margin-bottom: 9px;
+        }
+
+        .value {
+            font-size: 14px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .description {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fc;
+            border-radius: 10px;
+        }
+
+        .description p {
+            line-height: 1.7;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .status-open {
+            color: #c77719;
+            background: #fff2e3;
+        }
+
+        .status-progress {
+            color: #2878c7;
+            background: #e8f3ff;
+        }
+
+        .status-resolved {
+            color: #218653;
+            background: #e5f8ef;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 20px;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>ResolveIQ</header>
+
+<div class="container">
+
+    <a class="back-link" th:href="@{/incidents}">
+        ← Back to Incident Dashboard
+    </a>
+
+    <div class="card">
+
+        <div class="heading">
+            <h1>Incident Details</h1>
+
+            <span class="incident-id"
+                  th:text="'INC-' + ${incident.id}">
+                INC-1
+            </span>
+        </div>
+
+        <div class="details-grid">
+
+            <div class="detail">
+                <div class="label">Incident Title</div>
+                <div class="value" th:text="${incident.title}"></div>
+            </div>
+
+            <div class="detail">
+                <div class="label">Category</div>
+                <div class="value" th:text="${incident.category}"></div>
+            </div>
+
+            <div class="detail">
+                <div class="label">Priority</div>
+                <div class="value" th:text="${incident.priority}"></div>
+            </div>
+
+            <div class="detail">
+                <div class="label">Status</div>
+
+                <span class="badge"
+                      th:classappend="${incident.status == 'OPEN' ? ' status-open' : (incident.status == 'IN_PROGRESS' ? ' status-progress' : ' status-resolved')}"
+                      th:text="${incident.status}">
+                    OPEN
+                </span>
+            </div>
+
+            <div class="detail">
+                <div class="label">Created At</div>
+                <div class="value"
+                     th:text="${#temporals.format(incident.createdAt, 'dd MMM yyyy, HH:mm')}">
+                </div>
+            </div>
+
+            <div class="detail">
+                <div class="label">SLA Deadline</div>
+                <div class="value"
+                     th:text="${#temporals.format(incident.slaDeadline, 'dd MMM yyyy, HH:mm')}">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="description">
+            <div class="label">Incident Description</div>
+            <p th:text="${incident.description}"></p>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ResolveIQ - SLA Monitoring</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fb;
+            margin: 0;
+            padding: 35px;
+            color: #20243a;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 27px;
+        }
+
+        p {
+            color: #7b8195;
+        }
+
+        .back {
+            text-decoration: none;
+            background: #635bff;
+            color: white;
+            padding: 11px 16px;
+            border-radius: 8px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(30, 40, 80, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 13px;
+        }
+
+        th {
+            color: #7b8195;
+            font-weight: 600;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #e8f8ef;
+            color: #16834a;
+            font-weight: 600;
+        }
+
+        .breached {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .warning {
+            background: #fff4d6;
+            color: #b7791f;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #7b8195;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>SLA Monitoring</h1>
+            <p>Monitor incident deadlines and service-level compliance.</p>
+        </div>
+
+        <a class="back" th:href="@{/incidents}">← Dashboard</a>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>Incident ID</th>
+                <th>Incident</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>SLA Deadline</th>
+                <th>SLA Status</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="item : ${incidents}">
+                <td th:text="'INC-' + ${item.id}"></td>
+                <td th:text="${item.title}"></td>
+                <td th:text="${item.priority}"></td>
+                <td th:text="${item.status}"></td>
+                <td th:text="${#temporals.format(item.slaDeadline, 'dd MMM yyyy, HH:mm')}"></td>
+
+                <td>
+                    <span class="status sla-status"
+                          th:attr="data-deadline=${item.slaDeadline}">
+                        Calculating...
+                    </span>
+                </td>
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(incidents)}">
+                <td colspan="6" class="empty">
+                    No incidents available for SLA monitoring.
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    function updateSlaStatus() {
+        document.querySelectorAll(".sla-status").forEach(element => {
+            const deadline = new Date(element.dataset.deadline);
+            const difference = deadline - new Date();
+
+            if (difference <= 0) {
+                element.textContent = "SLA Breached";
+                element.className = "status sla-status breached";
+            } else {
+                const hours = Math.floor(difference / 3600000);
+                const minutes = Math.floor((difference % 3600000) / 60000);
+
+                element.textContent = hours + "h " + minutes + "m remaining";
+
+                if (hours < 4) {
+                    element.className = "status sla-status warning";
+                } else {
+                    element.className = "status sla-status";
+                }
+            }
+        });
+    }
+
+    updateSlaStatus();
+    setInterval(updateSlaStatus, 60000);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings | ResolveIQ</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f5f6fa;
+    color: #20243a;
+    transition: 0.3s;
+}
+
+body.dark {
+    background: #171b2e;
+    color: #f1f5f9;
+}
+
+.topbar {
+    background: #171b36;
+    color: white;
+    padding: 24px 40px;
+}
+
+.topbar h1 { margin: 0; }
+.topbar p { color: #c4c8dd; }
+
+.container {
+    max-width: 950px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    gap: 15px;
+}
+
+.back-btn, .save-btn {
+    background: #6c5ce7;
+    color: white;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+}
+
+.dark .card { background: #252b43; }
+
+.card h3 { margin-top: 0; }
+
+.field { margin: 18px 0; }
+
+.field label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.field input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d8dbe5;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+.dark input {
+    background: #171b2e;
+    color: white;
+    border-color: #454d68;
+}
+
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid #e8e8ef;
+    gap: 15px;
+}
+
+.dark .setting-row { border-color: #454d68; }
+
+.setting-row:last-child { border-bottom: none; }
+
+.switch {
+    width: 45px;
+    height: 24px;
+    accent-color: #6c5ce7;
+    cursor: pointer;
+}
+
+.save-btn { font-size: 15px; }
+
+#message {
+    color: #16a34a;
+    margin-left: 12px;
+    font-weight: 600;
+}
+
+@media(max-width:600px) {
+    .heading { flex-direction: column; align-items: flex-start; }
+    .topbar { padding: 22px; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <h1>Settings</h1>
+    <p>Manage your ResolveIQ preferences</p>
+</header>
+
+<main class="container">
+
+    <div class="heading">
+        <h2>Application Settings</h2>
+        <a th:href="@{/dashboard}" class="back-btn">← Dashboard</a>
+    </div>
+
+    <section class="card">
+        <h3>Admin Profile</h3>
+
+        <div class="field">
+            <label>Admin Name</label>
+            <input type="text" id="adminName" placeholder="Enter admin name">
+        </div>
+
+        <div class="field">
+            <label>Email Address</label>
+            <input type="email" id="adminEmail" placeholder="Enter email address">
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Notification Preferences</h3>
+
+        <div class="setting-row">
+            <span>Incident Notifications</span>
+            <input type="checkbox" class="switch" id="incidentNotify">
+        </div>
+
+        <div class="setting-row">
+            <span>SLA Breach Alerts</span>
+            <input type="checkbox" class="switch" id="slaNotify">
+        </div>
+
+        <div class="setting-row">
+            <span>Service Request Notifications</span>
+            <input type="checkbox" class="switch" id="requestNotify">
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Appearance</h3>
+
+        <div class="setting-row">
+            <span>Enable Dark Mode</span>
+            <input type="checkbox" class="switch" id="darkMode">
+        </div>
+    </section>
+
+    <button class="save-btn" onclick="saveSettings()">
+        Save Settings
+    </button>
+
+    <span id="message"></span>
+
+</main>
+
+<script>
+const settingIds = [
+    "adminName",
+    "adminEmail",
+    "incidentNotify",
+    "slaNotify",
+    "requestNotify",
+    "darkMode"
+];
+
+function loadSettings() {
+    const saved = JSON.parse(
+        localStorage.getItem("resolveIQSettings") || "{}"
+    );
+
+    document.getElementById("adminName").value =
+        saved.adminName || "Admin User";
+
+    document.getElementById("adminEmail").value =
+        saved.adminEmail || "";
+
+    ["incidentNotify", "slaNotify", "requestNotify", "darkMode"]
+        .forEach(id => {
+            document.getElementById(id).checked =
+                saved[id] !== undefined ? saved[id] : true;
+        });
+
+    document.body.classList.toggle(
+        "dark",
+        document.getElementById("darkMode").checked
+    );
+}
+
+function saveSettings() {
+    const settings = {};
+
+    settingIds.forEach(id => {
+        const element = document.getElementById(id);
+        settings[id] = element.type === "checkbox"
+            ? element.checked
+            : element.value;
+    });
+
+    localStorage.setItem(
+        "resolveIQSettings",
+        JSON.stringify(settings)
+    );
+
+    document.body.classList.toggle(
+        "dark",
+        settings.darkMode
+    );
+
+    document.getElementById("message").textContent =
+        "Settings saved successfully!";
+
+    setTimeout(() => {
+        document.getElementById("message").textContent = "";
+    }, 3000);
+}
+
+loadSettings();
+</script>
+
+</body>
+</html>

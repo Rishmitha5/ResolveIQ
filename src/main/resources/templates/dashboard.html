@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ResolveIQ Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            padding: 40px;
+            color: #1e293b;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 15px;
+            margin-top: 0;
+        }
+
+        .number {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        .open {
+            color: #dc2626;
+        }
+
+        .progress {
+            color: #2563eb;
+        }
+
+        .resolved {
+            color: #16a34a;
+        }
+
+        .actions {
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #4f46e5;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-right: 10px;
+        }
+
+        @media (max-width: 800px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Welcome to ResolveIQ</h1>
+    <p class="subtitle">
+        Smart Incident & Service Management Platform
+    </p>
+
+    <h2>Incident Management Dashboard</h2>
+    <p>Monitor incidents and track their resolution.</p>
+
+    <div class="stats">
+
+        <div class="card">
+            <h3>Total Incidents</h3>
+            <p class="number" th:text="${totalCount}">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Open Incidents</h3>
+            <p class="number open" th:text="${openCount}">0</p>
+        </div>
+
+        <div class="card">
+            <h3>In Progress</h3>
+            <p class="number progress" th:text="${inProgressCount}">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Resolved Incidents</h3>
+            <p class="number resolved" th:text="${resolvedCount}">0</p>
+        </div>
+
+    </div>
+
+    <div class="actions">
+        <a href="/incidents" class="btn">View Incidents</a>
+        <a href="/service-requests" class="btn">Service Requests</a>
+    </div>
+
+</body>
+</html>
